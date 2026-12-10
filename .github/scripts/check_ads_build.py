@@ -50,10 +50,11 @@ included = [home, *posts]
 excluded = [about, *practice]
 
 # 자동 생성 섹션: noindex, 사이트맵 제외, 광고 없음 (_config.yml seo.noindex_paths)
+# PR 빌드에는 이 페이지들이 없을 수 있다. algorithm은 배포 워크플로에서만 생성되고,
+# trade는 _config.yml exclude로 빌드에서 빠져 있다. 그래서 빌드된 것만 검사한다.
 NOINDEX_META = '<meta name="robots" content="noindex, follow">'
 noindex_dirs = [site / "algorithm", site / "sideproject" / "trade" / "daily-report", site / "sideproject" / "trade" / "journal"]
 noindexed = [p for d in noindex_dirs for p in sorted(d.rglob("index.html"))]
-assert noindexed, "Expected auto-generated pages (trade reports) in the build"
 sitemap_xml = read(site / "sitemap.xml")
 for path in noindexed:
     assert NOINDEX_META in read(path), f"noindex meta missing on {path}"
