@@ -1,0 +1,85 @@
+---
+layout: default
+---
+{% comment %}
+  QA Engineering Practice 목록 (/practice/)
+  - 메뉴·사이드바 진입점 없음. Practice 상세 페이지의 "목록" 링크로 들어온다
+  - 데이터: _data/practices.yml (카드), _data/projects.yml (같은 detail_url 을 가진 관련 프로젝트)
+  - 소속(뉴빌리티·미리디)은 각 상세 페이지 front matter 의 eyebrow 마지막 부분에서 읽는다
+  - 외부 공유용: 포트폴리오 밖(블로그 글 등)으로 나가는 링크를 두지 않는다
+{% endcomment %}
+{% assign practices = site.data.practices | where_exp: "p", "p.detail_url" %}
+{% assign linked_projects = site.data.projects | where_exp: "p", "p.detail_url" %}
+
+<div class="practice-detail practice-index">
+  <a class="practice-back-link" href="{{ '/about/#practice' | relative_url }}">← About</a>
+
+  <header class="practice-header">
+    <div class="practice-eyebrow">{{ page.eyebrow | default: "QA Engineering Practice" }}</div>
+    <h1>{{ page.title }}</h1>
+    {% if page.headline %}<p class="practice-summary">{{ page.headline }}</p>{% endif %}
+
+    <dl class="practice-facts">
+      <div>
+        <dt>Practice</dt>
+        <dd>{{ practices.size }}개</dd>
+      </div>
+      <div>
+        <dt>관련 프로젝트</dt>
+        <dd>{{ linked_projects.size }}개</dd>
+      </div>
+      {% if page.fields %}
+      <div>
+        <dt>분야</dt>
+        <dd>{{ page.fields | join: " · " }}</dd>
+      </div>
+      {% endif %}
+      {% if page.reading %}
+      <div>
+        <dt>읽는 법</dt>
+        <dd>{{ page.reading }}</dd>
+      </div>
+      {% endif %}
+    </dl>
+  </header>
+
+  <ol class="practice-index-list">
+    {% for p in practices %}
+    {% assign detail_page = site.pages | where: "url", p.detail_url | first %}
+    {% assign org = detail_page.eyebrow | split: "/ " | last | strip %}
+    {% assign related = site.data.projects | where: "detail_url", p.detail_url %}
+    <li class="practice-index-item">
+      <a href="{{ p.detail_url | relative_url }}">
+        <span class="practice-index-no" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+
+        <div class="practice-index-main">
+          <h2>{{ p.title }}</h2>
+          <p class="practice-index-summary">{{ p.summary }}</p>
+          {% if p.points %}
+          <ul class="practice-index-points">
+            {% for point in p.points %}
+            <li>{{ point }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+
+        <div class="practice-index-side">
+          <dl class="practice-index-meta">
+            <div><dt>기간</dt><dd>{{ p.period }}</dd></div>
+            {% if org != "" and org != detail_page.eyebrow %}<div><dt>소속</dt><dd>{{ org }}</dd></div>{% endif %}
+          </dl>
+          {% if related.size > 0 %}
+          <ul class="practice-index-projects" aria-label="관련 프로젝트">
+            {% for project in related %}
+            <li>{{ project.title | split: " - " | last }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+          <span class="practice-index-cta">자세히 보기 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</div>
