@@ -71,6 +71,14 @@ exclude:
 # 사이트 검토는 배포 후 AdSense 콘솔에서 별도로 요청합니다.
 # ID가 비어 있으면 어느 페이지에서도 광고 스크립트를 로드하지 않습니다.
 # /room/은 나중에 개설할 페이지로, 미리 광고 제외만 예약합니다.
+# 자동 생성 콘텐츠: 검색 색인(noindex), 사이트맵, 광고에서 모두 제외한다.
+# 페이지는 그대로 열리고 내부 링크도 따라간다(noindex, follow).
+seo:
+  noindex_paths:
+    - /algorithm/
+    - /sideproject/trade/daily-report/
+    - /sideproject/trade/journal/
+
 adsense:
   client: "ca-pub-7835493657278522"
   exclude_paths:

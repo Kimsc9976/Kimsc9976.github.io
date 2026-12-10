@@ -11,6 +11,10 @@
 {%- if page.url == '/room' or room_path_prefix == '/room/' -%}
   {%- assign ads_blocked = true -%}
 {%- endif -%}
+{%- include noindex-check.html url=page.url flag=page.noindex -%}
+{%- if noindex_page -%}
+  {%- assign ads_blocked = true -%}
+{%- endif -%}
 {%- for excluded_path in site.adsense.exclude_paths -%}
   {%- assign prefix_length = excluded_path | size -%}
   {%- assign actual_prefix = page.url | slice: 0, prefix_length -%}

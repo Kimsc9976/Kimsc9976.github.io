@@ -1,0 +1,17 @@
+{%- comment -%}
+  자동 생성 섹션(site.seo.noindex_paths)이나 front matter에 `noindex: true`가 있는
+  페이지면 noindex_page = true 로 설정한다.
+  head.html(robots meta), ads.html(광고 제외), sitemap.xml(제외)이 같은 기준을 쓴다.
+  사용: {% include noindex-check.html url=page.url flag=page.noindex %}
+{%- endcomment -%}
+{%- assign noindex_page = false -%}
+{%- if include.flag == true -%}
+  {%- assign noindex_page = true -%}
+{%- endif -%}
+{%- for noindex_path in site.seo.noindex_paths -%}
+  {%- assign noindex_len = noindex_path | size -%}
+  {%- assign noindex_prefix = include.url | slice: 0, noindex_len -%}
+  {%- if noindex_path != '' and noindex_prefix == noindex_path -%}
+    {%- assign noindex_page = true -%}
+  {%- endif -%}
+{%- endfor -%}

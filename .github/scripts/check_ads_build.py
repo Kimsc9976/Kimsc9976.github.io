@@ -49,6 +49,20 @@ class AdScripts(HTMLParser):
 included = [home, *posts]
 excluded = [about, *practice]
 
+# 자동 생성 섹션: noindex, 사이트맵 제외, 광고 없음 (_config.yml seo.noindex_paths)
+NOINDEX_META = '<meta name="robots" content="noindex, follow">'
+noindex_dirs = [site / "algorithm", site / "sideproject" / "trade" / "daily-report", site / "sideproject" / "trade" / "journal"]
+noindexed = [p for d in noindex_dirs for p in sorted(d.rglob("index.html"))]
+assert noindexed, "Expected auto-generated pages (trade reports) in the build"
+sitemap_xml = read(site / "sitemap.xml")
+for path in noindexed:
+    assert NOINDEX_META in read(path), f"noindex meta missing on {path}"
+    assert not has_ad(path), f"AdSense should be off on noindex page {path}"
+for prefix in ("/algorithm/", "/sideproject/trade/daily-report/", "/sideproject/trade/journal/"):
+    assert f"github.io{prefix}" not in sitemap_xml, f"{prefix} pages must stay out of the sitemap"
+for path in [home, about, *practice, *posts]:
+    assert NOINDEX_META not in read(path), f"{path} must stay indexable"
+
 configured = re.findall(r'^  client: "([^"]*)"$', read(Path("_config.yml")), re.M)
 assert len(configured) == 1, "Expected one configured publisher ID"
 assert not configured[0] or re.fullmatch(r"ca-pub-\d{16}", configured[0]), "Invalid publisher ID"
